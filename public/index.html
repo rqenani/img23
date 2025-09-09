@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Qenani Image Host — Ngarko & Ndaj</title>
+  <meta name="description" content="Ngarko imazhe shpejt, merre linkun direkt, shfaqe viewer-in, kopjo embed codes. Pa API — gati për publikun.">
+  <meta name="theme-color" content="#0b1220">
+  <style>
+    :root{--bg:#0b1220;--card:#0f172a;--ink:#e5e7eb;--muted:#94a3b8;--line:#1f2937}
+    *{box-sizing:border-box}html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+    .brand{font-weight:800}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .hero{padding:28px}
+    .grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}.ads--side{display:none}}
+    .dz{border:1.5px dashed #334155;border-radius:16px;padding:18px;display:grid;place-items:center;min-height:220px;background:#0b1020}
+    .dz.drag{background:#0b1530;border-color:#60a5fa}
+    input,button{padding:10px;border-radius:12px;border:1px solid #334155;background:#111827;color:var(--ink)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .progress{height:10px;background:#0b1020;border:1px solid #1f2937;border-radius:999px;overflow:hidden}
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,#22d3ee,#f59e0b)}
+    .muted{color:var(--muted)}
+    .ads{display:grid;gap:12px}
+    .ads .slot{background:#0b1020;border:1px dashed #334155;border-radius:14px;min-height:90px;display:grid;place-items:center;color:#94a3b8}
+    .results{padding:18px}
+    .codebox{background:#0b1020;border:1px solid #1f2937;border-radius:12px;padding:10px;margin:10px 0;display:flex;gap:10px}
+    .copy{padding:8px 10px;border-radius:10px;border:1px solid #334155;background:#111827;cursor:pointer}
+    .ok{color:#22c55e}.err{color:#ef4444}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">🖼️ Qenani Image Host</div>
+      <nav class="muted"><a href="/img2url" style="color:#93c5fd">img2url</a></nav>
+    </div>
+    <div class="grid">
+      <div class="card hero">
+        <h1>Ngarko & merre linkun direkt (pa API)</h1>
+        <p class="muted">Drag & drop, ose vendos URL. Pastaj merr Direct/Display/Thumb/Viewer dhe embed codes.</p>
+        <div id="drop" class="dz">
+          <div>
+            <p><b>Drop imazhin këtu</b> ose zgjidh një file</p>
+            <input id="file" type="file" accept="image/*,application/pdf"/>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <input id="url" placeholder="URL opsionale p.sh. https://...">
+          <input id="title" placeholder="Title opsional">
+        </div>
+        <div class="row" style="margin-top:12px">
+          <input id="expiration" type="number" min="0" value="0" placeholder="Skadenca (sekonda)">
+          <button id="go">Ngarko →</button>
+        </div>
+        <div class="progress" style="margin-top:12px"><div id="bar" class="bar"></div></div>
+        <p id="status" class="muted" style="margin:6px 0 0">Gati…</p>
+      </div>
+      <aside class="ads ads--side">
+        <div class="slot">Leaderboard / Skyscraper (Ad slot)</div>
+        <div class="slot">Responsive Ad Slot</div>
+      </aside>
+    </div>
+    <div class="card results" id="res" style="margin-top:16px; display:none">
+      <h2>Rezultati</h2>
+      <div class="row">
+        <div>
+          <p><b>Viewer:</b> <a id="vurl" target="_blank" rel="noopener">—</a></p>
+          <p><b>Direct:</b> <a id="durl" target="_blank" rel="noopener">—</a></p>
+          <p><b>Display:</b> <a id="murl" target="_blank" rel="noopener">—</a></p>
+          <p><b>Thumb:</b> <a id="turl" target="_blank" rel="noopener">—</a></p>
+        </div>
+        <div class="slot" style="min-height:120px">In-Result Ad Slot</div>
+      </div>
+      <div>
+        <div class="codebox"><code id="html">—</code><button class="copy" data-for="html">Copy HTML</button></div>
+        <div class="codebox"><code id="md">—</code><button class="copy" data-for="md">Copy Markdown</button></div>
+        <div class="codebox"><code id="bb">—</code><button class="copy" data-for="bb">Copy BBCode</button></div>
+        <div class="codebox"><code id="link">—</code><button class="copy" data-for="link">Copy Link</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const file = document.getElementById('file');
+    const drop = document.getElementById('drop');
+    const urlI = document.getElementById('url');
+    const titleI = document.getElementById('title');
+    const expI = document.getElementById('expiration');
+    const go = document.getElementById('go');
+    const bar = document.getElementById('bar');
+    const statusEl = document.getElementById('status');
+    const res = document.getElementById('res');
+    const vurl = document.getElementById('vurl');
+    const durl = document.getElementById('durl');
+    const murl = document.getElementById('murl');
+    const turl = document.getElementById('turl');
+    const html = document.getElementById('html');
+    const md = document.getElementById('md');
+    const bb = document.getElementById('bb');
+    const link = document.getElementById('link');
+
+    ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => {e.preventDefault(); drop.classList.add('drag');}));
+    ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => {e.preventDefault(); drop.classList.remove('drag');}));
+    drop.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      if (dt && dt.files && dt.files.length) file.files = dt.files;
+    });
+
+    function setProgress(p){ bar.style.width = (p||0) + '%'; }
+    function setCodes(d){
+      const title = (d.title || 'image');
+      const display = d.display_url;
+      html.textContent = `<img src="${display}" alt="${title}"/>`;
+      md.textContent = `![${title}](${display})`;
+      bb.textContent = `[img]${display}[/img]`;
+      link.textContent = d.url;
+    }
+    document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-for');
+      const code = document.getElementById(id).textContent;
+      try{ await navigator.clipboard.writeText(code); btn.textContent='Copied ✓'; setTimeout(()=>btn.textContent='Copy '+id.toUpperCase(),1200); }catch{}
+    }));
+
+    go.addEventListener('click', () => {
+      const fd = new FormData();
+      if (file.files && file.files[0]) fd.append('image', file.files[0]);
+      if (urlI.value) fd.append('url', urlI.value);
+      if (!file.files[0] && !urlI.value){ statusEl.textContent='Zgjidh file ose vendos URL'; statusEl.className='err'; return; }
+      if (titleI.value) fd.append('title', titleI.value);
+      if (expI.value) fd.append('expiration', expI.value);
+
+      statusEl.textContent='Duke ngarkuar...'; statusEl.className='muted'; setProgress(5);
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/u', true);
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) setProgress(Math.min(95, Math.round(e.loaded*100/e.total)));
+      };
+      xhr.onreadystatechange = () => {
+        if (xhr.readyState === 4){
+          try {
+            const j = JSON.parse(xhr.responseText || '{}');
+            if (xhr.status === 200 && j.success){
+              setProgress(100); statusEl.textContent='OK'; statusEl.className='ok';
+              const d = j.data; res.style.display='block';
+              vurl.textContent = d.url_viewer; vurl.href = d.url_viewer;
+              durl.textContent = d.url; durl.href = d.url;
+              murl.textContent = d.display_url; murl.href = d.display_url;
+              turl.textContent = d.thumb.url; turl.href = d.thumb.url;
+              setCodes(d);
+            } else {
+              statusEl.textContent='Gabim'; statusEl.className='err'; setProgress(0);
+            }
+          } catch(e){ statusEl.textContent='Gabim'; statusEl.className='err'; setProgress(0); }
+        }
+      };
+      xhr.send(fd);
+    });
+  </script>
+</body></html>

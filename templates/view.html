@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="sq"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{{title}}</title>
+<style>
+body{font-family:system-ui,Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#0b1220;color:#e5e7eb;margin:0}
+.wrap{max-width:1100px;margin:20px auto;padding:16px}
+.card{background:#0f172a;border:1px solid #1f2937;border-radius:14px;padding:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+img{max-width:100%;border-radius:12px}
+code{background:#111827;padding:2px 6px;border-radius:8px}
+a{color:#93c5fd}
+</style></head>
+<body>
+<div class="wrap"><div class="card">
+<h1>{{site}} — {{id}}</h1>
+<div class="grid">
+<div>
+{% if isImage %}<img src="{{display_url}}" alt="{{title}}"/>{% else %}<p>Skedar: <a href="{{url}}">{{filename}}</a></p>{% endif %}
+</div>
+<div>
+<p><b>URL (original):</b><br/><code>{{url}}</code></p>
+<p><b>URL (display):</b><br/><code>{{display_url}}</code></p>
+<p><b>URL (thumb):</b><br/><code>{{thumb_url}}</code></p>
+<p><b>MIME:</b> {{mime}} | <b>Madhësia:</b> {{size}} byte</p>
+<p><b>Koha:</b> {{time}} | <b>Skadenca:</b> {{expiration}}</p>
+<p><b>Delete URL:</b> <a href="{{delete_url}}">{{delete_url}}</a></p>
+</div>
+</div>
+</div></div>
+</body></html>

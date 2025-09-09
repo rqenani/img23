@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="sq"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>img2url — Qenani</title>
+<style>
+body{font-family:system-ui,Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#0b1220;color:#e5e7eb;margin:0}
+.wrap{max-width:680px;margin:40px auto;padding:20px}
+.card{background:#0f172a;border:1px solid #1f2937;border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+label{display:block;margin:.5rem 0 .25rem}
+input,button{padding:10px;border-radius:10px;border:1px solid #334155;background:#111827;color:#e5e7eb;width:100%}
+button{cursor:pointer}.ok{color:#22c55e}.err{color:#ef4444}.muted{color:#94a3b8}
+.slot{background:#0b1020;border:1px dashed #334155;border-radius:12px;margin-top:12px;min-height:90px;display:grid;place-items:center;color:#94a3b8}
+code{background:#0b1020;border:1px solid #1f2937;padding:6px 8px;border-radius:10px;display:block;margin-top:8px;white-space:nowrap;overflow:auto}
+</style></head>
+<body>
+<div class="wrap"><div class="card">
+<h1>img2url</h1>
+<p class="muted">Kthe imazhin në <b>link direkt</b> (text/plain).</p>
+<label>File</label><input id="f" type="file" accept="image/*,application/pdf"/>
+<label style="margin-top:8px">URL (opsionale)</label><input id="u" placeholder="https://..."/>
+<button id="go" style="margin-top:10px">Konverto → URL</button>
+<div class="slot">Ad Slot</div>
+<div id="res" style="display:none;margin-top:10px"><p class="ok">URL direkte:</p><code id="out">—</code></div>
+<p id="msg" class="muted" style="margin-top:8px">Gati…</p>
+</div></div>
+<script>
+const f=document.getElementById('f'),u=document.getElementById('u'),go=document.getElementById('go'),out=document.getElementById('out'),res=document.getElementById('res'),msg=document.getElementById('msg');
+go.addEventListener('click',()=>{
+  const fd=new FormData();
+  if(f.files&&f.files[0])fd.append('image',f.files[0]);
+  if(u.value)fd.append('url',u.value);
+  if(!f.files[0]&&!u.value){msg.textContent='Zgjidh file ose jep URL';msg.className='err';return;}
+  msg.textContent='Duke ngarkuar...';msg.className='muted';
+  fetch('/img2url',{method:'POST',body:fd}).then(r=>r.text().then(t=>({ok:r.ok,t}))).then(({ok,t})=>{
+    if(ok){out.textContent=t;res.style.display='block';msg.textContent='OK';msg.className='ok';}
+    else{msg.textContent=t;msg.className='err';}
+  }).catch(e=>{msg.textContent='Gabim: '+e.message;msg.className='err';});
+});
+</script>
+</body></html>
